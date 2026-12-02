@@ -3,250 +3,1147 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ACS</title>
+<meta name="theme-color" content="#ffffff">
+<title>ACS · 智能排课系统</title>
 <style type="text/css">
-	* { box-sizing: border-box; }
-	body {
-      margin: 0;
-      font-family: "Microsoft YaHei", sans-serif;
-      font-size: 17px;
-      line-height: 1.7;
-      color: #24364b;
-      background: #eef3f9;
-    }
-    h1 {font-size:250%;}
-    h2 {font-size:250%;}
-    h3 {font-size:250%;}
-    h4 {font-size:250%;}
-    p {font-size:150%;}
-    p.margin
-    {margin-right:100px;
-	   margin-left:100px;}
-    .box{display: flex;
-        width: 1280px;
-        margin:auto;}
-
-/* ===== 步骤序号 ===== */
-.step {
-  display: inline-block;
-  min-width: 34px; height: 34px; line-height: 34px;
-  text-align: center; border-radius: 50%;
-  background: #1b5699; color: #fff; font-size: 16px;
-  margin-right: 12px; vertical-align: middle;
+/* =========================================================
+   设计变量：白色为主，暖中性色 + 森林绿 + 少量陶土色
+   ========================================================= */
+:root {
+  --ink: #1f1d1a;
+  --ink-soft: #4c4740;
+  --muted: #6f675d;
+  --line: #ece6dd;
+  --line-strong: #dbd2c5;
+  --brand: #2f5d50;
+  --brand-strong: #22483c;
+  --brand-light: #edf4ef;
+  --copper: #b06a3b;
+  --danger: #b4412f;
+  --success: #2f7d5a;
+  --page: 1180px;
+  --radius: 22px;
+  --shadow-card: 0 20px 50px -34px rgba(58, 47, 34, .38), 0 1px 2px rgba(58, 47, 34, .04);
 }
 
-/* ===== 按钮 ===== */
-button {
-  font: inherit; cursor: pointer;
-  padding: 8px 16px;
-  border: 1px solid #b9c9dc; border-radius: 8px;
-  background: #fff; color: #24364b;
-  transition: background-color .2s, border-color .2s;
-}
-button:hover { background: #eaf2fc; border-color: #75afe5; }
-button.btn-primary {
-  background: #1b5699; border-color: #1b5699; color: #fff;
-  font-weight: 600; padding: 10px 28px; font-size: 18px;
-}
-button.btn-primary:hover { background: #15467d; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
-/* ===== 课程选择 ===== */
-.selector-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.course-item {
-  display: flex; align-items: flex-start; gap: 8px;
-  padding: 10px 14px; border: 1px solid #dbe4ef; border-radius: 8px;
-  background: #fff; cursor: pointer;
-}
-.course-item:hover { border-color: #75afe5; }
-.course-item input { margin-top: 7px; }
-.course-item > span { display: flex; flex-direction: column; }
-.course-name { font-weight: 600; }
-.course-meta { font-size: 13px; color: #5a6b80; }
-#bixiuke { margin: 10px 0 0 22px; font-size: 15px; }
-#bixiuke li { margin: 4px 0; }
+html { scroll-behavior: smooth; }
 
-/* ===== 提示与状态 ===== */
-.hint { font-size: 14px; color: #5a6b80; }
-.format-hint {
-  background: #f7fafc; border: 1px dashed #c9d4e3; border-radius: 8px;
-  padding: 10px 14px; font-size: 13px; line-height: 1.9; color: #5a6b80;
-}
-.format-hint code { font-family: monospace; background: #eef4fb; padding: 1px 5px; border-radius: 3px; }
-.error { color: #c0392b; font-size: 14px; margin-top: 8px; }
-.status {
-  font-size: 15px; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;
-  background: #eef4fb; border-left: 4px solid #1b5699;
-}
-.status.error   { background: #fdecec; border-color: #d63031; color: #a11; }
-.status.success { background: #eaf7ee; border-color: #2e9e5b; color: #1d6b3d; }
-.summary { margin-top: 16px; font-size: 14px; }
-.summary table { border-collapse: collapse; width: 100%; }
-.summary th, .summary td { border: 1px solid #dbe4ef; padding: 6px 10px; text-align: left; }
-.summary th { background: #eef4fb; }
-.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 13px; }
-.legend-item { display: flex; align-items: center; gap: 6px; }
-.swatch { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #c9d4e3; }
-
-/* ===== 课程表 ===== */
-/* 必修课锁定格 */
-.sched td.locked {
-  background: #e8f1fb;
-  color: #1b5699;
-  font-weight: 600;
-  cursor: not-allowed;
-  border-color: #b9d2ee;
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 700px at 12% -12%, #faf5ec 0%, rgba(250, 245, 236, 0) 60%),
+    radial-gradient(900px 560px at 100% 0%, #eef4ee 0%, rgba(238, 244, 238, 0) 55%),
+    linear-gradient(180deg, #ffffff 0%, #fbfaf7 52%, #ffffff 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* 打叉（排除）格 */
-.sched td.excluded {
-  background: #fdecec;
-  border-color: #f5c2c0;
-  color: #d63031;
-  font-weight: 700;
-  font-size: 1.05rem;
+::selection { background: #e6efe8; color: #22483c; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  color: var(--ink);
 }
 
-/* 整列/整行关闭时表头变灰 */
-.sched th.col-off,
-.sched th.row-off {
-  background: #f0f0f0;
-  color: #999;
-  text-decoration: line-through;
-}
-.sched td.filled { font-size: 13px; font-weight: 600; }
-.sched td.fixed-cell { border: 2px solid #1b5699; }
-.sched td.excluded-mark { background: #f7f7f7; color: #bbb; }
+p { margin: 0; }
+a { color: var(--brand); }
+
+/* =========================================================
+   顶部悬浮导航
+   ========================================================= */
 .nav {
   position: sticky;
-  top: 0;
+  top: 14px;
   z-index: 100;
+  width: min(var(--page), calc(100% - 40px));
+  margin: 16px auto 0;
+  padding: 10px 16px 10px 20px;
   display: flex;
-  justify-content: center;   /* 链接整体在导航栏内水平居中 */
-  gap: 80px;
-  padding: 14px 24px;
-  background: #75afe5;
-  border-bottom: 1px solid #ddd;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 14px 34px -24px rgba(58, 47, 34, .45), inset 0 1px 0 #fff;
 }
 
-/* ===== 导航栏链接：去下划线、圆角矩形、悬停高亮 ===== */
-.nav a {
-  color: #ffffff;
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .02em;
   text-decoration: none;
-  padding: 8px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 8px;
-  transition: background-color 0.2s, color 0.2s;
+  white-space: nowrap;
 }
 
-.nav a:hover {
-  background-color: #ffffff;
-  color: #1b5699;
+.nav-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #3d6f5f, #22483c);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  box-shadow: 0 8px 16px -8px rgba(34, 72, 60, .75), inset 0 1px 0 rgba(255, 255, 255, .3);
 }
 
-/* ===== 课程表：横线竖线 + 列宽合理化 ===== */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.nav-links a:hover { background: var(--brand-light); color: var(--brand-strong); }
+.nav-links a.active {
+  background: var(--brand-light);
+  color: var(--brand-strong);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #d9e7dd;
+}
+
+/* =========================================================
+   页面容器与 Hero 介绍区
+   ========================================================= */
+.page {
+  width: min(var(--page), calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0 12px;
+  scroll-margin-top: 90px;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(38px, 6vw, 66px) clamp(24px, 5vw, 56px);
+  border-radius: 30px;
+  border: 1px solid #eee7dc;
+  text-align: center;
+  background:
+    radial-gradient(620px 360px at 86% 8%, rgba(196, 138, 85, .14), transparent 62%),
+    radial-gradient(560px 340px at 6% 100%, rgba(64, 116, 94, .11), transparent 62%),
+    linear-gradient(135deg, #ffffff 0%, #fcfaf6 55%, #f7f1e7 100%);
+  box-shadow: 0 32px 70px -46px rgba(70, 58, 42, .5), inset 0 1px 0 #fff;
+  animation: heroIn .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(47, 93, 80, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 93, 80, .055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(circle at 50% 18%, #000 0%, transparent 74%);
+  mask-image: radial-gradient(circle at 50% 18%, #000 0%, transparent 74%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 460px;
+  height: 460px;
+  right: -150px;
+  top: -190px;
+  border-radius: 50%;
+  border: 1px solid rgba(47, 93, 80, .08);
+  background: radial-gradient(circle, rgba(196, 138, 85, .14), transparent 64%);
+  box-shadow: 0 0 0 50px rgba(47, 93, 80, .025), 0 0 0 100px rgba(47, 93, 80, .018);
+  pointer-events: none;
+}
+
+/* ===== 跟随鼠标的圆环光晕 ===== */
+.hero-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  transition: opacity .45s ease;
+  will-change: transform;
+}
+
+.hero-orb.is-visible { opacity: 1; }
+
+.hero-orb-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(47, 93, 80, .14) 0%, rgba(176, 106, 59, .08) 42%, rgba(176, 106, 59, 0) 68%);
+  filter: blur(5px);
+  animation: orbBreathe 6s ease-in-out infinite;
+}
+
+.hero-orb-ring {
+  position: absolute;
+  inset: 80px;
+  border-radius: 50%;
+  border: 1px solid rgba(47, 93, 80, .3);
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 72%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 18px 50px rgba(58, 47, 34, .08);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+
+.hero-orb-ring::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(176, 106, 59, .38);
+  animation: orbSpin 26s linear infinite;
+}
+
+.hero-orb-ring::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 0 14px rgba(176, 106, 59, .7);
+}
+
+.hero-orb.is-pressed .hero-orb-ring { transform: scale(.88); }
+.hero-orb.is-pressed .hero-orb-glow { opacity: .72; }
+
+.hero-inner { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; }
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid #e7dfd3;
+  background: rgba(255, 255, 255, .74);
+  color: #6b6257;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+.hero-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3f8a6b;
+  box-shadow: 0 0 0 0 rgba(63, 138, 107, .5);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+.hero h1 {
+  margin: 20px 0 14px;
+  color: #1c1a17;
+  font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.hero-sub {
+  max-width: 620px;
+  margin: 0 auto;
+  color: #6b6358;
+  font-size: clamp(14.5px, 1.6vw, 16.5px);
+  line-height: 1.85;
+}
+
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.hero-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #e8e1d6;
+  background: rgba(255, 255, 255, .66);
+  color: #5c554b;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.hero-chips span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 0 8px rgba(176, 106, 59, .55);
+}
+
+/* =========================================================
+   步骤卡片
+   ========================================================= */
+.card {
+  position: relative;
+  margin-top: 26px;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid rgba(236, 230, 221, .95);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: 118px;
+  animation: cardIn .55s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.card:nth-of-type(1) { animation-delay: .06s; }
+.card:nth-of-type(2) { animation-delay: .12s; }
+.card:nth-of-type(3) { animation-delay: .18s; }
+.card:nth-of-type(4) { animation-delay: .24s; }
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #3d6f5f, #22483c);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 10px 20px -10px rgba(34, 72, 60, .7), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.card-title h2 {
+  font-size: clamp(1.3rem, 2.3vw, 1.55rem);
+  font-weight: 700;
+}
+
+.card-title p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-body > p:not(.hint) {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+
+/* =========================================================
+   按钮：主按钮 / 次按钮统一交互
+   ========================================================= */
+button { font: inherit; color: inherit; }
+
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(58, 47, 34, .05);
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease,
+              border-color .18s ease, color .18s ease;
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: #b9cdbf;
+  background: #f7faf7;
+  color: var(--brand-strong);
+  box-shadow: 0 10px 22px -14px rgba(58, 47, 34, .38);
+}
+
+.btn:active {
+  transform: translateY(0) scale(.985);
+  box-shadow: 0 1px 2px rgba(58, 47, 34, .06);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(47, 93, 80, .35);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  padding: 13px 32px;
+  border-color: transparent;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3d6f5f 0%, #234b3f 100%);
+  color: #fff;
+  font-size: 15.5px;
+  box-shadow: 0 16px 26px -14px rgba(34, 72, 60, .7), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+.btn-primary:hover {
+  border-color: transparent;
+  background: linear-gradient(135deg, #467d6b, #2a5a4a);
+  color: #fff;
+  box-shadow: 0 20px 32px -14px rgba(34, 72, 60, .75), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0;
+}
+
+/* “选择文件”与普通按钮共用 .btn 外观 */
+.file-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-input:focus-visible + .file-label {
+  outline: 3px solid rgba(47, 93, 80, .35);
+  outline-offset: 2px;
+}
+
+.file-name {
+  max-width: 240px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-name.has-file { color: var(--brand-strong); font-weight: 600; }
+
+/* =========================================================
+   格式提示
+   ========================================================= */
+.format-hint {
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #b7cec1;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fdfcf9, #f8f5ef);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.format-hint code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #eef4ef;
+  color: #2f5d50;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px;
+}
+
+.error {
+  margin-top: 2px;
+  color: var(--danger);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.error:empty { display: none; }
+
+/* =========================================================
+   选修课选择
+   ========================================================= */
+.selector-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.course-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.course-item:hover {
+  transform: translateY(-2px);
+  border-color: #c6d8cb;
+  box-shadow: 0 12px 24px -18px rgba(58, 47, 34, .35);
+}
+
+.course-item:has(input:checked) {
+  border-color: #b4cfc0;
+  background: linear-gradient(180deg, #fbfdfb, #f0f6f1);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.course-item input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 4px 0 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.course-item > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.course-name {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.course-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+#selectError:empty { display: none; }
+
+details.bixiuke {
+  margin-top: 2px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfaf7;
+}
+
+details.bixiuke summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  color: #4a463f;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+
+details.bixiuke summary::-webkit-details-marker { display: none; }
+
+details.bixiuke summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform .2s ease;
+}
+
+details.bixiuke[open] summary::after { transform: rotate(180deg); }
+details.bixiuke summary:hover { background: #f4f1ea; }
+
+#bixiuke {
+  margin: 0;
+  padding: 2px 20px 16px 38px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+#bixiuke li { margin: 5px 0; }
+
+/* =========================================================
+   状态提示
+   ========================================================= */
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px 13px 18px;
+  border: 1px solid #e2e8e1;
+  border-left: 4px solid #7f9c8d;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f6f9f6, #fdfcf9);
+  color: #4a463f;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .75;
+}
+
+.status:empty { display: none; }
+
+.status.error {
+  border-color: #f0d6cf;
+  border-left-color: #b4412f;
+  background: linear-gradient(90deg, #fdf0ed, #fff9f7);
+  color: #8f3326;
+}
+
+.status.success {
+  border-color: #cfe5d7;
+  border-left-color: #2f7d5a;
+  background: linear-gradient(90deg, #eef8f1, #fbfefc);
+  color: #226244;
+}
+
+/* =========================================================
+   课程表
+   ========================================================= */
+.kebiao {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  scrollbar-width: thin;
+  scrollbar-color: #d5cdc1 transparent;
+}
+
 .sched {
   width: 100%;
-  table-layout: fixed;      /* 固定布局：列宽按第一行分配，7 个日期列均分剩余宽度 */
-  border-collapse: collapse;/* 相邻边框合并成一条线，避免出现双线 */
+  min-width: 680px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .sched th,
 .sched td {
-  border: 1px solid #c9d4e3;
+  padding: 9px 6px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: center;
-  padding: 8px 6px;
 }
+
+.sched tr > *:last-child { border-right: 0; }
+.sched tbody tr:last-child > * { border-bottom: 0; }
 
 .sched th:first-child,
 .sched td:first-child {
-  width: 84px;              /* “节次”列窄一点，日期列均分剩下的宽度 */
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 88px;
+  background: #fbfaf7;
 }
 
-.sched th {
-  background: #eef4fb;
-  color: #24364b;
+.sched thead th {
+  background: linear-gradient(180deg, #f8f4ed, #f2ece2);
+  color: #5b554b;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  padding: 12px 6px;
+}
+
+.sched thead th:first-child {
+  z-index: 6;
+  background: #f6f1e9;
+}
+
+.sched tbody th {
+  background: #fbfaf7;
+  color: var(--muted);
+  font-size: 13px;
   font-weight: 600;
 }
 
 .sched td {
-  height: 38px;             /* 单元格最小高度，让网格看起来像课程表 */
+  height: 44px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  transition: background-color .15s ease, box-shadow .15s ease;
 }
+
+#exclusionGrid tbody th,
+#exclusionGrid tbody td { cursor: pointer; }
+
+#exclusionGrid tbody th:hover {
+  background: #f1f6f2;
+  color: var(--brand-strong);
+}
+
+#exclusionGrid tbody td:not(.locked):not(.excluded):hover {
+  background: #f2f8f4;
+  box-shadow: inset 0 0 0 2px #c8dece;
+}
+
+#exclusionGrid tbody td.excluded:hover { background: #fbe3dd; }
+
+/* 必修课锁定格 */
+.sched td.locked {
+  background: linear-gradient(180deg, #edf5ef, #e2efe7);
+  border-color: #cfe2d6;
+  color: #24513f;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: not-allowed;
+  box-shadow: inset 0 0 0 1px rgba(47, 93, 80, .12);
+}
+
+/* 打叉（排除）格 */
+.sched td.excluded {
+  background: #fdf0ed;
+  border-color: #f0cfc7;
+  color: #b4412f;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  animation: markIn .18s ease-out;
+}
+
+/* 整列 / 整行关闭时表头变灰 */
+.sched th.col-off,
+.sched th.row-off {
+  background: #f3f0ea;
+  color: #b3aca1;
+  text-decoration: line-through;
+}
+
+.sched td.filled {
+  color: #2b2722;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sched td.fixed-cell {
+  box-shadow: inset 0 0 0 2px rgba(47, 93, 80, .55);
+}
+
+.sched td.excluded-mark {
+  background: #f7f5f1;
+  color: #c9c2b8;
+  font-size: 14px;
+}
+
+/* =========================================================
+   排课结果明细与图例
+   ========================================================= */
+.summary { overflow-x: auto; font-size: 14px; }
+.summary:empty { display: none; }
+
+.summary table {
+  width: 100%;
+  min-width: 520px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.summary th,
+.summary td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.summary th + th,
+.summary td + td { border-left: 1px solid var(--line); }
+
+.summary thead th {
+  background: #f8f4ed;
+  color: #5b554b;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.summary tbody tr:last-child td { border-bottom: 0; }
+.summary tbody tr:nth-child(even) { background: #fdfbf7; }
+.summary tbody tr:hover { background: #f3f8f4; }
+.summary p { color: var(--muted); font-size: 13.5px; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.legend:empty { display: none; }
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fbfaf7;
+  line-height: 1.5;
+}
+
+.swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(31, 29, 26, .12);
+  border-radius: 5px;
+}
+
+.paike { text-align: center; }
+
+/* =========================================================
+   页脚
+   ========================================================= */
+.page-footer {
+  width: min(var(--page), calc(100% - 40px));
+  margin: 6px auto 0;
+  padding: 20px 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+/* =========================================================
+   动画与响应式
+   ========================================================= */
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes markIn {
+  from { transform: scale(.8); opacity: .35; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(63, 138, 107, .5); }
+  50% { opacity: .72; box-shadow: 0 0 0 5px rgba(63, 138, 107, 0); }
+}
+
+@keyframes orbBreathe {
+  0%, 100% { transform: scale(.94); opacity: .78; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes orbSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+  .card { padding: 24px 20px; scroll-margin-top: 110px; }
+  .card-head { gap: 13px; }
+  .step { width: 40px; height: 40px; border-radius: 13px; font-size: 16px; }
+  .nav-links a { padding: 8px 10px; font-size: 13.5px; }
+  .sched { min-width: 640px; }
+}
+
+@media (max-width: 640px) {
+  .nav {
+    top: 8px;
+    padding: 9px 10px;
+    border-radius: 15px;
+  }
+  .nav-brand { display: none; }
+  .nav-links { width: 100%; justify-content: space-between; gap: 2px; }
+  .nav-links a { flex: 1; padding: 8px 3px; font-size: 12px; text-align: center; }
+  .page { padding-top: 16px; }
+  .hero { border-radius: 22px; }
+  .hero-badge { padding: 5px 12px; font-size: 10px; letter-spacing: .08em; }
+  .hero-chips { margin-top: 22px; }
+  .card { border-radius: 18px; padding: 20px 16px; }
+  .card-title p { font-size: 12.5px; }
+  .file-control { width: 100%; }
+  .file-name { max-width: 100%; }
+  .selector-wrap { grid-template-columns: 1fr; }
+  .format-hint { padding: 14px 15px; font-size: 12.5px; }
+  .btn { font-size: 14px; }
+  .btn-primary { width: 100%; }
+  .summary table { min-width: 460px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero-orb { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .hero-orb { display: none; }
+}
+
 </style>
 </head>
 <body>
-  <nav class="nav">
-    <a href="#intro">导入课程数据</a>
-    <a href="#usage">选择选修课</a>
-    <a href="#result">设置个性化需求</a>
-    <a href="#resultCard">排课结果</a>
+  <nav class="nav" aria-label="页面导航">
+    <a class="nav-brand" href="#top">
+      <span class="nav-logo" aria-hidden="true">ACS</span>
+      <span>智能排课</span>
+    </a>
+    <div class="nav-links">
+      <a href="#intro">导入课程数据</a>
+      <a href="#usage">选择选修课</a>
+      <a href="#result">设置个性化需求</a>
+      <a href="#resultCard">排课结果</a>
+    </div>
   </nav>
 
-    <div class="container" style="border-radius:16px;box-shadow: 0 4px 20px rgba(36, 54, 75, .06);background-color:#ffffff;margin:32px auto;padding:32px;max-width:1280px;" id="intro">
-        <header style="text-align:center; background-color:#9de311;border-radius:16px;padding:32px;">
-            <h1>智能排课系统</h1>
-            <p class="sub">依据预设课程与你的个性化需求，自动生成一张无时间冲突的课程表</p>
-        </header>
-        <section class="first">
-		   <h1 style="margin-right:100px;margin-left:100px;"><span class="step">1</span>导入课程数据</h1>
-		   <div style="max-width: 1000px;margin: 32px auto ;padding: 36px;background: hsla(0, 11%, 98%, 0.884); border-radius: 14px;box-shadow: 0 4px 20px rgba(36, 54, 75, .06)">
-			<p>请将你所在院系的课程数据（Excel表格）导出为CSV文件，并点击下方按钮上传。若你不清楚如何导出，请联系你的院系教务处。</p>
-			<div class="toolbar">
-			  <input type="file" id="fileInput" accept=".csv" />
-			  <button type="button" id="exampleBtn">载入示例数据</button>
-			</div>
-			<div class="format-hint">
-			  CSV 格式说明：第一行为表头，列名可用 <code>课程名</code>、<code>类型</code>（必修/选修）、<code>时段</code>、<code>学分</code>、<code>教师</code>（后三列可省略；无表头时按此顺序读取）。<br>
-			  时段写法：<code>周一1-2</code> 表示周一第 1~2 节；<code>及</code> 表示两个时段都被占用；<code>或</code> 表示系统从多个候选时段中自动挑一个不冲突的。<br>
-			  示例行：<code>高等数学,必修,周一1-2及周三3-4,5,王老师</code>　/　<code>大学英语,必修,周二1-2或周四3-4,2,赵老师</code>
-			</div>
-			<div id="uploadError" class="error"></div>
-		</section>
+  <main class="page" id="top">
+    <header class="hero">
+      <div class="hero-orb" aria-hidden="true">
+        <span class="hero-orb-glow"></span>
+        <span class="hero-orb-ring"></span>
+      </div>
+      <div class="hero-inner">
+        <span class="hero-badge"><span class="dot"></span>ACS · Automatic Course Scheduler</span>
+        <h1>智能排课系统</h1>
+        <p class="hero-sub">依据预设课程与你的个性化需求，自动生成一张无时间冲突的课程表</p>
+        <div class="hero-chips">
+          <span>冲突实时检测</span>
+          <span>一键自动排课</span>
+          <span>可视化课表</span>
+        </div>
+      </div>
+    </header>
 
-		<section class="card" id="usage">
-			<h2 style="margin-right:100px;margin-left:100px;"><span class="step">2</span>选择选修课</h2>
-			<div style="max-width: 1000px;margin: 32px auto ;padding: 36px;background: hsla(0, 11%, 98%, 0.884); border-radius: 14px;box-shadow: 0 4px 20px rgba(36, 54, 75, .06)">
-			  <div id="selectorWrap" class="selector-wrap"></div>
-			  <div id="selectError" class="hint"></div>
-			  <details class="bixiuke" style="margin-top:18px;">
-				  <summary>查看必修课</summary>
-				  <ul id="bixiuke"></ul>
-			  </details>
-			</div>
-		</section>
+    <section class="card" id="intro">
+      <div class="card-head">
+        <span class="step">1</span>
+        <div class="card-title">
+          <h2>导入课程数据</h2>
+          <p>上传你所在院系的 CSV 课程表</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>请将你所在院系的课程数据（Excel表格）导出为CSV文件，并点击下方按钮上传。若你不清楚如何导出，请联系你的院系教务处。</p>
+        <div class="toolbar">
+          <div class="file-control">
+            <input type="file" id="fileInput" class="file-input" accept=".csv">
+            <label for="fileInput" class="btn file-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              选择文件
+            </label>
+            <span id="fileName" class="file-name">未选择任何文件</span>
+          </div>
+          <button type="button" id="exampleBtn" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/>
+              <path d="M18 16l.9 2.4L21 19l-2.1.6L18 22l-.9-2.4L15 19l2.1-.6L18 16Z"/>
+            </svg>
+            载入示例数据
+          </button>
+        </div>
+        <div class="format-hint">
+          CSV 格式说明：第一行为表头，列名可用 <code>课程名</code>、<code>类型</code>（必修/选修）、<code>时段</code>、<code>学分</code>、<code>教师</code>（后三列可省略；无表头时按此顺序读取）。<br>
+          时段写法：<code>周一1-2</code> 表示周一第 1~2 节；<code>及</code> 表示两个时段都被占用；<code>或</code> 表示系统从多个候选时段中自动挑一个不冲突的。<br>
+          示例行：<code>高等数学,必修,周一1-2及周三3-4,5,王老师</code>　/　<code>大学英语,必修,周二1-2或周四3-4,2,赵老师</code>
+        </div>
+        <div id="uploadError" class="error"></div>
+      </div>
+    </section>
 
-		<section class="card" id="result">
-		  <h3 style="margin-right:100px;margin-left:100px;"><span class="step">3</span>设置个性化需求</h3>
-		  <div style="max-width: 1000px;margin: 32px auto ;padding: 36px;background: hsla(0, 11%, 98%, 0.884); border-radius: 14px;box-shadow: 0 4px 20px rgba(36, 54, 75, .06)">
-		    <p class="hint">带颜色的格子为时段确定的必修课，不可打叉；点击空白时段方框可添加 / 取消红色大叉（该时段所有课程都不得占用）；点击表头“周X”可整日不排课、点击左侧“第X节”可让该节整周都不排课，以上操作都会自动跳过已锁定的必修课格子。注：时段确定的必修课已经呈现在本预览课程表上，而可选时段的必修课将由系统自动安排。</p>
-		    <div class="toolbar">
-		      <button type="button" data-quick="early">不选早八（第1~2节）</button>
-		      <button type="button" data-quick="late">不选晚八（第11~12节）</button>
-		      <button type="button" data-quick="clear">清空全部限制</button>
-		    </div>
-            <div class="kebiao">
-		      <table class="sched" id="exclusionGrid"></table>
-		    </div>
-		    <div class="paike" style="text-align:center;margin-top:20px;">
-		      <button type="button" id="scheduleBtn" class="btn-primary">开始排课</button>
-		    </div>
-		  </div>
-		</section>
+    <section class="card" id="usage">
+      <div class="card-head">
+        <span class="step">2</span>
+        <div class="card-title">
+          <h2>选择选修课</h2>
+          <p>勾选计划修读的选修课程</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="selectorWrap" class="selector-wrap"></div>
+        <div id="selectError" class="hint"></div>
+        <details class="bixiuke">
+          <summary>查看必修课</summary>
+          <ul id="bixiuke"></ul>
+        </details>
+      </div>
+    </section>
 
-		<section class="card" id="resultCard">
-		  <h4 style="margin-right:100px;margin-left:100px;"><span class="step">4</span>排课结果</h4>
-		  <div style="max-width: 1000px;margin: 32px auto ;padding: 36px;background: hsla(0, 11%, 98%, 0.884); border-radius: 14px;box-shadow: 0 4px 20px rgba(36, 54, 75, .06)">
-		    <div id="status" class="status"></div>
-		    <div class="kebiao">
-	          <table class="sched" id="resultGrid"></table>
-		    </div>
-		    <div id="summary" class="summary"></div>
-		    <div id="legend" class="legend"></div>
-		  </div>
-		</section>
+    <section class="card" id="result">
+      <div class="card-head">
+        <span class="step">3</span>
+        <div class="card-title">
+          <h2>设置个性化需求</h2>
+          <p>点选不想排课的时段，系统会自动避开</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="hint">带颜色的格子为时段确定的必修课，不可打叉；点击空白时段方框可添加 / 取消红色大叉（该时段所有课程都不得占用）；点击表头“周X”可整日不排课、点击左侧“第X节”可让该节整周都不排课，以上操作都会自动跳过已锁定的必修课格子。注：时段确定的必修课已经呈现在本预览课程表上，而可选时段的必修课将由系统自动安排。</p>
+        <div class="toolbar">
+          <button type="button" data-quick="early" class="btn">不选早八（第1~2节）</button>
+          <button type="button" data-quick="late" class="btn">不选晚八（第11~12节）</button>
+          <button type="button" data-quick="clear" class="btn">清空全部限制</button>
+        </div>
+        <div class="kebiao">
+          <table class="sched" id="exclusionGrid"></table>
+        </div>
+        <div class="paike">
+          <button type="button" id="scheduleBtn" class="btn btn-primary">
+            开始排课
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
 
-		<footer style="text-align:center">“及”表示两个时段都占用；“或”表示系统从多个时段中自动选择一个不冲突的时段。</footer>
-	</div>
+    <section class="card" id="resultCard">
+      <div class="card-head">
+        <span class="step">4</span>
+        <div class="card-title">
+          <h2>排课结果</h2>
+          <p>查看自动生成的课表与安排明细</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="status" class="status"></div>
+        <div class="kebiao">
+          <table class="sched" id="resultGrid"></table>
+        </div>
+        <div id="summary" class="summary"></div>
+        <div id="legend" class="legend"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">“及”表示两个时段都占用；“或”表示系统从多个时段中自动选择一个不冲突的时段。</footer>
 
 <script>
 "use strict";
@@ -255,7 +1152,7 @@ button.btn-primary:hover { background: #15467d; }
 const DAYS = ["周一","周二","周三","周四","周五","周六","周日"];
 const DAY_INDEX = { "一":0, "二":1, "三":2, "四":3, "五":4, "六":5, "日":6, "天":6 };
 const PERIODS = 12; // 第1~12节
-const PALETTE = ["#dbeafe","#dcfce7","#fef3c7","#fce7f3","#ede9fe","#ccfbf1","#ffe4e6","#e0e7ff","#e2e8f0","#fde68a"];
+const PALETTE = ["#e3efe6","#f7ead2","#f6e0d8","#eee6f2","#e9f0ec","#f3e2cf","#efeae0","#f7e6d2","#e6ebdf","#f8eecb"];
 
 /* ========== 全局状态 ========== */
 let courses = [];       // 课程数据
@@ -755,7 +1652,7 @@ function renderResult(occupied, assignment) {
   // 图例
   document.getElementById("legend").innerHTML = [...colorMap.entries()]
     .map(([n, c]) => `<span class="legend-item"><span class="swatch" style="background:${c}"></span>${escapeHtml(n)}</span>`).join("")
-    + '<span class="legend-item"><span class="swatch" style="background:#fff;border:2px solid #1b5699"></span>固定必修课</span>'
+    + '<span class="legend-item"><span class="swatch" style="background:#fff;border:2px solid #2f5d50"></span>固定必修课</span>'
     + '<span class="legend-item"><span class="swatch" style="background:#f7f7f7"></span>✕ 已排除时段</span>';
 }
 
@@ -778,7 +1675,103 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   setStatus("尚未载入课程数据。请上传 CSV，或点击「载入示例数据」体验完整流程。", "info");
+
+  /* 选择文件后显示文件名，保持自定义按钮的完整视觉反馈 */
+  const fileInput = document.getElementById("fileInput");
+  const fileName = document.getElementById("fileName");
+  fileInput.addEventListener("change", () => {
+    const f = fileInput.files && fileInput.files[0];
+    fileName.textContent = f ? f.name : "未选择任何文件";
+    fileName.classList.toggle("has-file", !!f);
+  });
+
+  /* 导航高亮：滚动时自动标记当前所在步骤 */
+  const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+  const spySections = navLinks
+    .map(a => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+  if (spySections.length) {
+    let ticking = false;
+    const syncNav = () => {
+      const line = 150;
+      let active = spySections[0];
+      spySections.forEach(section => {
+        if (section.getBoundingClientRect().top <= line) active = section;
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + active.id);
+      });
+      ticking = false;
+    };
+    window.addEventListener("scroll", () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(syncNav); }
+    }, { passive: true });
+    syncNav();
+  }
 });
 </script>
+<script>
+/* ========== Hero：跟随鼠标的圆环光晕 ========== */
+(function () {
+  const hero = document.querySelector(".hero");
+  const orb = hero ? hero.querySelector(".hero-orb") : null;
+  if (!hero || !orb) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+
+  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  let frame = 0;
+  let visible = false;
+
+  const render = () => {
+    currentX += (targetX - currentX) * 0.16;
+    currentY += (targetY - currentY) * 0.16;
+    orb.style.setProperty("--x", currentX.toFixed(1) + "px");
+    orb.style.setProperty("--y", currentY.toFixed(1) + "px");
+    if (Math.abs(targetX - currentX) > 0.4 || Math.abs(targetY - currentY) > 0.4) {
+      frame = requestAnimationFrame(render);
+    } else {
+      frame = 0;
+    }
+  };
+
+  const moveTo = event => {
+    const rect = hero.getBoundingClientRect();
+    targetX = event.clientX - rect.left;
+    targetY = event.clientY - rect.top;
+    if (!visible) {
+      visible = true;
+      currentX = targetX;
+      currentY = targetY;
+      orb.classList.add("is-visible");
+    }
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+
+  hero.addEventListener("pointerenter", event => {
+    if (event.pointerType === "touch") return;
+    moveTo(event);
+  });
+
+  hero.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    moveTo(event);
+  });
+
+  hero.addEventListener("pointerleave", () => {
+    visible = false;
+    orb.classList.remove("is-visible", "is-pressed");
+  });
+
+  hero.addEventListener("pointerdown", () => {
+    orb.classList.add("is-pressed");
+  });
+
+  window.addEventListener("pointerup", () => {
+    orb.classList.remove("is-pressed");
+  });
+})();
+</script>
+
 </body>
 </html>
